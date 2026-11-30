@@ -2,7 +2,7 @@
 
 A modern, multi-tenant **SaaS CRM platform** built for freelancers to centralize client relationships, project deliverables, task tracking, itemized invoicing, and revenue analytics in one workspace.
 
-🔗 **Live Demo:** [https://your-live-demo-url.vercel.app](https://your-live-demo-url.vercel.app)
+🔗 **Live Demo:** [freelancer-crm-peach.vercel.app](https://freelancer-crm-peach.vercel.app/)
 
 ---
 
