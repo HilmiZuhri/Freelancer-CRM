@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import type { ProjectOption } from "@/lib/data/tasks";
@@ -32,28 +32,35 @@ export function TasksToolbar({
   const searchParams = useSearchParams();
 
   const [searchValue, setSearchValue] = useState(initialSearch);
+  const [prevInitialSearch, setPrevInitialSearch] = useState(initialSearch);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
+  if (initialSearch !== prevInitialSearch) {
+    setPrevInitialSearch(initialSearch);
     setSearchValue(initialSearch);
-  }, [initialSearch]);
+  }
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      const currentSearch = searchParams.get("search") ?? "";
-      if (searchValue.trim() === currentSearch) return;
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
 
+  function handleSearchChange(value: string) {
+    setSearchValue(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    debounceRef.current = setTimeout(() => {
       const params = new URLSearchParams(searchParams.toString());
-      if (searchValue.trim()) {
-        params.set("search", searchValue.trim());
+      if (value.trim()) {
+        params.set("search", value.trim());
       } else {
         params.delete("search");
       }
       params.delete("page");
       router.replace(`${pathname}?${params.toString()}`);
     }, 350);
-
-    return () => clearTimeout(timer);
-  }, [searchValue, pathname, router, searchParams]);
+  }
 
   function updateParam(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -67,6 +74,7 @@ export function TasksToolbar({
   }
 
   function handleReset() {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     setSearchValue("");
     router.replace(pathname);
   }
@@ -86,7 +94,7 @@ export function TasksToolbar({
           <Input
             placeholder="Search tasks or projects..."
             value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-9 bg-card"
           />
         </div>

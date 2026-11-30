@@ -59,7 +59,9 @@ export function Topbar({ user, clientsCount = 0 }: TopbarProps) {
   const [results, setResults] = useState<SearchResults | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const initials = user.name
     .split(" ")
@@ -78,18 +80,25 @@ export function Topbar({ user, clientsCount = 0 }: TopbarProps) {
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
   }, []);
 
-  useEffect(() => {
-    const trimmed = searchQuery.trim();
+  function handleSearchChange(value: string) {
+    setSearchQuery(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    const trimmed = value.trim();
     if (trimmed.length < 2) {
       setResults(null);
       setDropdownOpen(false);
+      setIsSearching(false);
       return;
     }
 
-    const timer = setTimeout(async () => {
+    debounceRef.current = setTimeout(async () => {
       setIsSearching(true);
       try {
         const res = await fetch(
@@ -104,9 +113,7 @@ export function Topbar({ user, clientsCount = 0 }: TopbarProps) {
         setIsSearching(false);
       }
     }, 300);
-
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }
 
   const hasAnyResult =
     results &&
@@ -150,7 +157,7 @@ export function Topbar({ user, clientsCount = 0 }: TopbarProps) {
             type="search"
             placeholder="Search clients, projects, or invoices..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             onFocus={() => {
               if (results) setDropdownOpen(true);
             }}

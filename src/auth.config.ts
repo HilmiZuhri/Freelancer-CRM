@@ -13,6 +13,7 @@ const protectedRoutes = [
 const authRoutes = ["/login", "/register"];
 
 export const authConfig = {
+  trustHost: true,
   pages: {
     signIn: "/login",
   },

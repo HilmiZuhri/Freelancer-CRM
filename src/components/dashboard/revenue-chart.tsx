@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import {
   Bar,
   BarChart,
@@ -34,15 +34,19 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   );
 }
 
-export function RevenueChart({ data }: { data: MonthlyRevenuePoint[] }) {
-  const [mounted, setMounted] = useState(false);
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export function RevenueChart({ data }: { data: MonthlyRevenuePoint[] }) {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   if (!mounted) {
-    return <div className="h-[240px] w-full rounded-lg bg-muted/30 animate-pulse" />;
+    return (
+      <div className="h-[240px] w-full rounded-lg bg-muted/30 animate-pulse" />
+    );
   }
 
   const hasAnyRevenue = data.some((d) => d.revenue > 0);

@@ -125,8 +125,6 @@ export async function getClientById(id: string, userId: string) {
   return {
     ...client,
     projects: client.projects.map((p) => {
-      const totalTasks = p.tasks.length;
-      const doneTasks = p.tasks.filter((t) => t.status === "DONE").length;
       const progress = calculateProjectProgress(p.status, p.tasks);
 
       return {
